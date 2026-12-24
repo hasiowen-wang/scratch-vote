@@ -1,11 +1,12 @@
 import {firebaseConfig} from './firebase-config.js';
-import {MAX_BYTES,CHUNK_BYTES,PAGE_SIZE,seat,parseRoster,matchSeat,csv,stats} from './core.mjs';
+import {MAX_BYTES,CHUNK_BYTES,PAGE_SIZE,seat,parseRoster,matchSeat,csv,stats} from './core.js?v=9.1';
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/';
 const $=id=>document.getElementById(id);
-const teacher=new URLSearchParams(location.search).get('view')==='teacher';
+const teacher=document.body.dataset.view==='teacher';
 let app,auth,db,provisionAuth,F,A,D,user=null,member=null,cid='',cls=null,classes=[],students=[],works=[],votes=[],voted=false,selected=new Set(),page=0,busy=false,queue=[],codes=[],epoch=0,currentTab='manage';
 const status=t=>$('status').textContent=t||'';
-const fail=e=>status(e?.message||String(e));
+const fail=e=>status(authMessage(e));
+function authMessage(e){const code=e?.code;const hints={'auth/invalid-credential':'電子郵件或密碼不符，請確認 Authentication 中已建立正確帳號。','auth/wrong-password':'密碼不符。','auth/user-not-found':'找不到登入帳號。','auth/invalid-email':'電子郵件格式不符。','auth/operation-not-allowed':'Firebase Authentication 尚未啟用電子郵件／密碼登入。','auth/unauthorized-domain':'請確認 Firebase Authentication 授權網域包含本網站主機名稱。','auth/network-request-failed':'Firebase 網路連線失敗，請確認網路後重試。','permission-denied':'Firestore 權限不足。教師請確認 admins／教師 UID 文件的 enabled 為布林值 true，且已發布安全規則。'};return hints[code]||e?.message||String(e)}
 const html=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,fn,cls='ghost')=>{const b=html('button',text,cls);b.onclick=fn;return b};
 const ref=(...p)=>D.doc(db,...p);
@@ -18,7 +19,7 @@ const save=(r,v)=>D.setDoc(r,v);
 const change=(r,v)=>D.updateDoc(r,v);
 const del=r=>D.deleteDoc(r);
 function run(fn){return async(e)=>{e?.preventDefault?.();if(busy)return;busy=true;$('classes').disabled=true;try{await fn()}catch(err){fail(err)}finally{busy=false;$('classes').disabled=false;}}}
-function displayTitle(t){$('eventTitle').textContent=t||'Scratch 作品展示與票選';document.title=$('eventTitle').textContent;$('titleInput').value=$('eventTitle').textContent}
+function displayTitle(t){$('eventTitle').textContent=t||'Scratch 作品展示與票選';document.title=(teacher?'教師端｜':'學生端｜')+$('eventTitle').textContent;$('titleInput').value=$('eventTitle').textContent}
 async function loadTitle(){displayTitle((await get('publicSettings','main'))?.title)}
 function download(name,data){const url=URL.createObjectURL(new Blob(['\uFEFF'+data],{type:'text/csv;charset=utf-8'}));const a=html('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function options(el,items,label){el.replaceChildren(...items.map(x=>{const o=html('option',label(x));o.value=x.id;return o}))}
@@ -32,9 +33,12 @@ async function boot(){
  $('loginLabel').textContent=teacher?'教師電子郵件':'學生登入 ID';
  $('account').placeholder=teacher?'teacher@school.edu.tw':'教師發給的登入 ID';
  $('loginHint').textContent=teacher?'使用 Firebase Authentication 建立且已授權的教師帳號。':'使用教師發給的登入 ID 及代碼，不需個人電子郵件。';
- if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('YOUR_')||firebaseConfig.projectId==='YOUR_PROJECT_ID'){$('loginBtn').disabled=true;status('尚未設定 Firebase。請先編輯 firebase-config.js，再依部署說明發布。');return}
- try{[F,A,D]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);app=F.initializeApp(firebaseConfig);auth=A.getAuth(app);db=D.getFirestore(app);provisionAuth=A.getAuth(F.initializeApp(firebaseConfig,'student-provision'));await Promise.all([A.setPersistence(auth,A.inMemoryPersistence),A.setPersistence(provisionAuth,A.inMemoryPersistence)]);await loadTitle()}catch(e){fail(e);$('loginBtn').disabled=true;return}
- $('loginForm').onsubmit=run(async()=>{const account=$('account').value.trim(),pwd=$('password').value;try{const cred=await A.signInWithEmailAndPassword(auth,teacher?account:studentEmail(account),pwd);user=cred.user;if(teacher){if((await get('admins',user.uid))?.enabled!==true)throw Error('此帳號未獲授權為教師');await refreshAdmin()}else{member=await get('members',user.uid);if(!member)throw Error('登入 ID 已停用或尚未建立班級資料');cid=member.classId;await refreshStudent(false)}
+ const note=$('connectionNote'),loginBtn=$('loginBtn');
+ if(!firebaseConfig?.apiKey||firebaseConfig.apiKey.startsWith('YOUR_')||!firebaseConfig.projectId||firebaseConfig.projectId==='YOUR_PROJECT_ID'){loginBtn.disabled=true;loginBtn.textContent='尚未設定 Firebase';note.textContent='請保留並確認 firebase-config.js 中已填入正確 Web SDK 設定。';return}
+ try{[F,A,D]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);app=F.initializeApp(firebaseConfig);auth=A.getAuth(app);db=D.getFirestore(app);if(teacher)provisionAuth=A.getAuth(F.initializeApp(firebaseConfig,'student-provision'));await Promise.all([A.setPersistence(auth,A.inMemoryPersistence),...(teacher?[A.setPersistence(provisionAuth,A.inMemoryPersistence)]:[])])}catch(e){loginBtn.disabled=true;loginBtn.textContent='連線失敗';note.textContent='Firebase 初始化失敗：'+authMessage(e);return}
+ loginBtn.disabled=false;loginBtn.textContent='登入';note.textContent='Firebase 初始化完成，請登入。';
+ loadTitle().catch(e=>{if(!user)note.textContent='可以登入；活動名稱暫時無法讀取：'+authMessage(e);});
+ $('loginForm').onsubmit=run(async()=>{const account=$('account').value.trim(),pwd=$('password').value;try{const cred=await A.signInWithEmailAndPassword(auth,teacher?account:studentEmail(account),pwd);user=cred.user;if(teacher){if((await get('admins',user.uid))?.enabled!==true)throw Error('此帳號未獲授權為教師：請由 Firebase 專案管理者在 admins 集合建立此教師 UID 文件，enabled 設為 boolean true。');await refreshAdmin()}else{member=await get('members',user.uid);if(!member)throw Error('登入 ID 已停用或尚未建立班級資料');cid=member.classId;await refreshStudent(false)}
  $('password').value='';$('login').hidden=true;$('admin').hidden=!teacher;$('gallery').hidden=teacher&&currentTab!=='projects';$('logout').hidden=false;status(teacher?'教師登入成功':'登入成功');if(!teacher||currentTab==='projects')renderGallery();}catch(e){await A.signOut(auth);clearView();throw e}});
 }
 function studentEmail(id){id=id.trim().toLowerCase();if(!/^[a-z0-9]{20,32}$/.test(id))throw Error('學生登入 ID 格式不符');return id+'@student.example.invalid'}
@@ -105,4 +109,4 @@ function updateSelection(){const eligible=!teacher&&cls?.open&&!voted;$('selecte
 function renderGallery(){stopPlayers();const all=galleryWorks();page=Math.max(0,Math.min(page,Math.ceil(all.length/PAGE_SIZE)-1));$('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(all.length/PAGE_SIZE));$('prev').disabled=page<=0;$('next').disabled=(page+1)*PAGE_SIZE>=all.length;$('galleryTitle').textContent=(cls?.name||'')+'｜作品展示';$('voteState').textContent=teacher?'教師預覽 · '+all.length+' 件作品':(voted?'已完成投票':cls?.open?'投票開放：選擇 1 至 3 件，送出後不能修改':'目前未開放投票')+'｜座號 '+(member?.number||'');$('wall').replaceChildren();for(const w of all.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)){const a=html('article',null,'work'),s=html('div','等待播放','stage');s.dataset.id=w.id;const actions=html('div',null,'inline');actions.append(button('放大',()=>a.requestFullscreen?.().catch(fail)));if(!teacher){if(w.studentId===member.studentId)actions.append(html('span','自己的作品'));else{const b=button('選擇作品',()=>{if(selected.has(w.id))selected.delete(w.id);else if(selected.size<3)selected.add(w.id);updateSelection()},'');b.dataset.choose=w.id;actions.append(b)}}a.append(s,html('h3',w.title),actions);$('wall').append(a)}if(!all.length)$('wall').append(html('p','本班目前沒有可展示作品','muted'));updateSelection();if(all.length)playPage()}
 $('prev').onclick=()=>{if(!busy){page--;renderGallery()}};$('next').onclick=()=>{if(!busy){page++;renderGallery()}};$('play').onclick=()=>{if(!busy)playPage()};$('stop').onclick=stopPlayers;$('cols').onchange=()=>{$('wall').style.setProperty('--cols',$('cols').value)};
 $('submitVote').onclick=run(async()=>{if(teacher||!cls?.open||voted||!selected.size)return;const ids=[...selected],round=cls.round;if(!confirm('確定送出 '+ids.length+' 票？送出後不可修改。'))return;try{await save(ref('classes',cid,'votes',member.studentId),{choices:ids,round,createdAt:D.serverTimestamp()});selected.clear();await refreshStudent();status('投票成功！')}catch(e){await refreshStudent();if(voted)status('已完成投票，不能再次送出');else throw Error('投票未成功，請確認活動狀態並重試：'+e.message)}});
-boot();
+await boot();

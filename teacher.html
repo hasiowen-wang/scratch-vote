@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>教師端｜Scratch 作品展示與票選</title><link rel="stylesheet" href="./style.css"><style>.entry-link{display:inline-block;padding:11px 20px;border:1px solid #7991ae;background:#2c4866;border-radius:9px;font-weight:750;text-decoration:none!important}.entry-link.teacher-link{background:#ffbc52;color:#172944; border-color:#ffbc52}#connectionNote{color:#ffdc8b;white-space:pre-wrap}#status{overflow-wrap:anywhere}</style></head>
+<body data-view="teacher"><header><a class="brand" href="./">SCRATCH / 作品展示與票選</a><h1 id="eventTitle">Scratch 作品展示與票選</h1><p id="subtitle">欣賞創意・分享作品・選出最喜愛的作品</p><nav><a class="entry-link teacher-link" href="./teacher.html">教師管理端</a><a class="entry-link" href="./student.html">學生票選端</a><button id="logout" class="ghost" hidden>登出</button></nav></header>
+<main>
+<section id="login" class="panel login"><h2 id="loginTitle">教師管理登入</h2><form id="loginForm" onsubmit="return false;"><label id="loginLabel" for="account">教師電子郵件</label><input id="account" required autocomplete="username" type="email" placeholder="教師電子郵件"><label for="password">教師密碼</label><input id="password" required type="password" autocomplete="current-password"><button type="submit" id="loginBtn" disabled>連線初始化中…</button></form><p class="muted" id="loginHint"></p><p id="connectionNote" role="status">正在連線 Firebase，若停在這個畫面，請檢查網頁檔案及網路。</p><noscript>請啟用 JavaScript 才能登入系統。</noscript></section>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="admin" hidden>
+<div id="classBar" class="panel sticky"><div><label for="classes">目前班級</label><select id="classes"></select></div><span id="classInfo"></span><button id="refresh" class="ghost">更新資料</button></div>
+<nav id="tabs" class="tabs"><button data-tab="manage">班級與學生</button><button data-tab="projects">作品管理</button><button data-tab="votes">投票統計</button><button data-tab="settings">平台設定</button></nav>
+<div id="manage" class="panel tab"><h2>班級管理</h2><div class="inline"><input id="className" maxlength="80" placeholder="例如 五年一班"><button id="addClass">新增班級</button><button id="deleteClass" class="danger">刪除本班</button></div><hr><h2>批次建立／更新學生代碼</h2><p class="muted">座號一欄可自動產生代碼；兩欄可指定代碼。每次最多 100 人，代碼至少 8 字元。</p><textarea id="roster" rows="6" placeholder="座號,代碼&#10;1,&#10;2,"></textarea><div class="inline"><input id="rosterFile" type="file" accept=".csv,.txt,.tsv"><label><input id="resetExisting" type="checkbox">更新既有學生的登入帳號（保留作品、選票）</label><button id="importRoster">匯入名單</button><button id="downloadCodes" class="ghost" disabled>下載本次登入資料</button></div><pre id="codes"></pre><div class="table-wrap"><table><thead><tr><th>座號</th><th>登入 ID</th></tr></thead><tbody id="rosterRows"></tbody></table></div></div>
+<div id="projects" class="panel tab" hidden><h2>學生作品批次上傳</h2><p class="muted">選取 SB3 檔案，自動辨識 01_作品名稱.sb3 等開頭座號；可手動配對。單檔最大 10 MB。</p><input id="files" type="file" accept=".sb3" multiple><div id="batchList"></div><button id="upload">開始批次上傳</button><p id="uploadStatus" role="status"></p><hr><div class="inline"><h2>本班作品</h2><button id="deleteAll" class="danger">刪除本班所有作品</button></div><div id="workList" class="table-wrap"></div></div>
+<div id="votes" class="panel tab" hidden><h2>班級投票管理</h2><div class="inline"><button id="openVote">開啟投票</button><button id="closeVote" class="ghost">結束投票</button><button id="exportVotes" class="ghost">匯出 CSV</button><button id="clearVotes" class="danger">清除本班投票</button></div><div id="statsCards" class="metrics"></div><div id="rankChart"></div></div>
+<div id="settings" class="panel tab" hidden><h2>票選名稱</h2><input id="titleInput" maxlength="80"><button id="saveTitle">儲存名稱</button><hr><h2>修改教師密碼</h2><label>目前密碼<input id="oldPassword" type="password" autocomplete="current-password"></label><label>新密碼（至少 12 字元）<input id="newPassword" type="password" autocomplete="new-password"></label><label>確認新密碼<input id="confirmPassword" type="password" autocomplete="new-password"></label><button id="changePassword">修改密碼</button></div>
+</section>
+<section id="gallery" hidden><div class="panel gallerybar"><div><h2 id="galleryTitle">作品展示</h2><p id="voteState"></p></div><div class="inline"><label>欄數 <select id="cols"><option>2</option><option selected>3</option><option>4</option></select></label><button id="play">播放本頁</button><button id="stop" class="ghost">停止</button><button id="refreshGallery" class="ghost">更新</button></div></div><div id="wall"></div><div class="panel pager"><button id="prev" class="ghost">上一頁</button><span id="page"></span><button id="next" class="ghost">下一頁</button><span id="selectedCount"></span><button id="submitVote" hidden>確認送出選票</button></div></section>
+</main><footer>作品僅供班內學習觀賞，請勿上傳個人資料。</footer><script type="module">
+const note=document.getElementById('connectionNote');
+const button=document.getElementById('loginBtn');
+const timer=setTimeout(()=>{if(button.disabled)note.textContent='連線時間較長：請確認 Firebase SDK 網路與檔案均已上傳，或按 Ctrl+F5 重整。';},18000);
+try {
+  await import('./app.js?v=9.1');
+  clearTimeout(timer);
+} catch(error) {
+  clearTimeout(timer);
+  button.disabled=true;button.textContent='無法登入';
+  note.textContent='網頁程式載入失敗：請確認 app.js、core.js、firebase-config.js 位於同一資料夾，且 config 為 export const firebaseConfig = {...};。\n'+(error?.message||String(error));
+}
+</script></body></html>

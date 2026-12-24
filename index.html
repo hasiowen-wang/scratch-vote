@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scratch 作品展示與票選</title><link rel="stylesheet" href="./style.css"></head>
-<body><header><a class="brand" href="./">SCRATCH / 作品展示與票選</a><h1 id="eventTitle">Scratch 作品展示與票選</h1><p id="subtitle">欣賞創意・分享作品・選出最喜愛的作品</p><nav><a href="./?view=teacher">教師入口</a><a href="./?view=student">學生入口</a><button id="logout" class="ghost" hidden>登出</button></nav></header>
+<html lang="zh-Hant"><head><meta charset="utf-8"><script>const view=new URLSearchParams(location.search).get('view');if(view==='teacher'||view==='student'){location.replace(new URL(view+'.html',location.href));}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scratch 作品展示與票選</title><link rel="stylesheet" href="./style.css"><style>.entry-link{display:inline-block;padding:11px 20px;border:1px solid #7991ae;background:#2c4866;border-radius:9px;font-weight:750;text-decoration:none!important}.entry-link.teacher-link{background:#ffbc52;color:#172944; border-color:#ffbc52}#connectionNote{color:#ffdc8b;white-space:pre-wrap}#status{overflow-wrap:anywhere}</style></head>
+<body data-view="student"><header><a class="brand" href="./">SCRATCH / 作品展示與票選</a><h1 id="eventTitle">Scratch 作品展示與票選</h1><p id="subtitle">欣賞創意・分享作品・選出最喜愛的作品</p><nav><a class="entry-link teacher-link" href="./teacher.html">教師管理端</a><a class="entry-link" href="./student.html">學生票選端</a><button id="logout" class="ghost" hidden>登出</button></nav></header>
 <main>
-<section id="login" class="panel login"><h2 id="loginTitle">學生登入</h2><form id="loginForm"><label id="loginLabel" for="account">學生登入 ID</label><input id="account" required autocomplete="username" placeholder="輸入教師發給的登入 ID"><label for="password">登入代碼</label><input id="password" required type="password" autocomplete="current-password"><button type="submit" id="loginBtn">登入</button></form><p class="muted" id="loginHint"></p></section>
+<section id="login" class="panel login"><h2 id="loginTitle">學生登入</h2><form id="loginForm" onsubmit="return false;"><label id="loginLabel" for="account">學生登入 ID</label><input id="account" required autocomplete="username" placeholder="輸入教師發給的登入 ID"><label for="password">登入代碼</label><input id="password" required type="password" autocomplete="current-password"><button type="submit" id="loginBtn" disabled>連線初始化中…</button></form><p class="muted" id="loginHint"></p><p id="connectionNote" role="status">正在連線 Firebase，若停在這個畫面，請檢查網頁檔案及網路。</p><noscript>請啟用 JavaScript 才能登入系統。</noscript></section>
 <div id="status" role="status" aria-live="polite"></div>
 <section id="admin" hidden>
 <div id="classBar" class="panel sticky"><div><label for="classes">目前班級</label><select id="classes"></select></div><span id="classInfo"></span><button id="refresh" class="ghost">更新資料</button></div>
@@ -13,4 +13,16 @@
 <div id="settings" class="panel tab" hidden><h2>票選名稱</h2><input id="titleInput" maxlength="80"><button id="saveTitle">儲存名稱</button><hr><h2>修改教師密碼</h2><label>目前密碼<input id="oldPassword" type="password" autocomplete="current-password"></label><label>新密碼（至少 12 字元）<input id="newPassword" type="password" autocomplete="new-password"></label><label>確認新密碼<input id="confirmPassword" type="password" autocomplete="new-password"></label><button id="changePassword">修改密碼</button></div>
 </section>
 <section id="gallery" hidden><div class="panel gallerybar"><div><h2 id="galleryTitle">作品展示</h2><p id="voteState"></p></div><div class="inline"><label>欄數 <select id="cols"><option>2</option><option selected>3</option><option>4</option></select></label><button id="play">播放本頁</button><button id="stop" class="ghost">停止</button><button id="refreshGallery" class="ghost">更新</button></div></div><div id="wall"></div><div class="panel pager"><button id="prev" class="ghost">上一頁</button><span id="page"></span><button id="next" class="ghost">下一頁</button><span id="selectedCount"></span><button id="submitVote" hidden>確認送出選票</button></div></section>
-</main><footer>作品僅供班內學習觀賞，請勿上傳個人資料。</footer><script type="module" src="./app.js"></script></body></html>
+</main><footer>作品僅供班內學習觀賞，請勿上傳個人資料。</footer><script type="module">
+const note=document.getElementById('connectionNote');
+const button=document.getElementById('loginBtn');
+const timer=setTimeout(()=>{if(button.disabled)note.textContent='連線時間較長：請確認 Firebase SDK 網路與檔案均已上傳，或按 Ctrl+F5 重整。';},18000);
+try {
+  await import('./app.js?v=9.1');
+  clearTimeout(timer);
+} catch(error) {
+  clearTimeout(timer);
+  button.disabled=true;button.textContent='無法登入';
+  note.textContent='網頁程式載入失敗：請確認 app.js、core.js、firebase-config.js 位於同一資料夾，且 config 為 export const firebaseConfig = {...};。\n'+(error?.message||String(error));
+}
+</script></body></html>
