@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南興國小｜作業繳交監控站</title>
+<style>
+:root{--navy:#173550;--blue:#2365d8;--ink:#182a3c;--muted:#607489;--bg:#f2f6fa;--line:#dce6ef;--white:#fff;--green:#18764d;--greenbg:#e1f4e9;--red:#b34445;--redbg:#fce9e8;--gray:#6b7d8e;--graybg:#edf1f5;--shadow:0 5px 24px #23384c0c}
+*{box-sizing:border-box}html{font-size:16px}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft JhengHei UI","Noto Sans TC",system-ui,sans-serif}button,select,input,textarea{font:inherit}button,select,input{min-height:42px}button{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#fff;color:var(--ink);cursor:pointer;font-weight:700;white-space:nowrap}button:hover:not(:disabled){background:#edf4fc;border-color:#aec8e7}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8ab9ff;outline-offset:2px}button:disabled{opacity:.43;cursor:not-allowed}.primary{color:#fff;background:var(--blue);border-color:var(--blue)}.primary:hover:not(:disabled){background:#164da9;color:white}.subtle{background:#f7fafc}.danger{color:var(--red)}.icon{font-size:1.1em}
+.header{background:var(--navy);color:white}.header-inner{max-width:1510px;margin:auto;padding:21px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;gap:15px;align-items:center}.brandmark{border:1px solid #ffffff33;background:#ffffff11;border-radius:14px;padding:13px;display:grid;place-items:center;font-size:26px}.school{font-size:.8rem;letter-spacing:.09em;color:#b9d0e4;margin-bottom:5px}.brand h1{font-size:1.65rem;margin:0;letter-spacing:.025em}.header-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}.header-tools button{background:#ffffff12;color:white;border-color:#ffffff35}.header-tools button:hover{background:#ffffff26}.pill{display:inline-flex;align-items:center;gap:7px;font-size:.85rem;border-radius:99px;padding:7px 11px;background:#ffffff12;border:1px solid #ffffff2a;color:#e4edf4;white-space:nowrap}.pill:before{content:"";height:8px;width:8px;border-radius:50%;background:#a8b7c8}.pill.ok:before{background:#5de6a2}.pill.error:before{background:#ff9c97}.pill.busy:before{background:#ffd67e}
+main{max-width:1510px;margin:auto;padding:22px 28px 40px}.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.source{padding:18px;display:grid;gap:14px}.source-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.source h2{font-size:1.2rem;margin:0 0 4px}.caption{font-size:.86rem;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.grow{flex:1;min-width:210px}select,input,textarea{border:1px solid #cddae6;border-radius:8px;background:white;color:var(--ink);padding:9px 11px;max-width:100%}select{max-width:100%;min-width:0}.favorite{width:min(310px,100%)}.source-path{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:9px;background:#f3f7fc;border:1px solid #e2eaf3}.source-path strong{display:block;font-size:.95rem}.source-path .caption{margin-top:3px}.source-path>span{font-size:1.35rem}.source-path>div{min-width:0}.small{text-decoration:underline;text-underline-offset:3px;background:none;border:0;color:var(--blue);padding:2px;min-height:unset;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.metric{padding:16px 18px;min-height:103px}.metric .label{color:var(--muted);font-size:.9rem;font-weight:600}.metric strong{display:block;font-size:2.05rem;margin-top:7px;line-height:1.1;font-variant-numeric:tabular-nums}.metric.done strong{color:var(--green)}.metric.missing strong{color:var(--red)}.metric.rate strong{color:var(--blue)}
+.progress{height:7px;background:#e6edf3;border-radius:12px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;width:0;background:#2bb878;border-radius:12px;transition:width .3s}.board-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}.filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.filter label{font-weight:700;font-size:.9rem;color:var(--muted)}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}.legend span{display:inline-flex;gap:5px;align-items:center}.dot{width:11px;height:11px;border-radius:3px;display:inline-block}.dot.green{background:#64c49b}.dot.red{background:#e58f92}.dot.gray{background:#b9c6d2}
+.board{display:grid;gap:14px}.class-card{padding:17px 18px}.class-title{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px;flex-wrap:wrap}.class-title h3{margin:0;font-size:1.21rem}.class-counts{display:flex;gap:13px;font-weight:700;font-size:.92rem}.green-text{color:var(--green)}.red-text{color:var(--red)}.seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}.seat{padding:9px 4px 7px;min-height:70px;border-radius:9px;border:1px solid transparent;display:flex;flex-flow:column;align-items:center;justify-content:center;font-weight:600;line-height:1.2;gap:4px}.seat strong{font-size:1.3rem;font-variant-numeric:tabular-nums}.seat small{font-size:.73rem}.seat.done{color:#125f3d;background:var(--greenbg);border-color:#c4e5d3}.seat.missing{color:#a4363a;background:var(--redbg);border-color:#efcecd}.seat.wait{color:var(--gray);background:var(--graybg);border-color:#e1e6ed}.seat:hover:not(:disabled){filter:brightness(.98);background:inherit;box-shadow:0 0 0 2px #9ab8d8}.seat:disabled{opacity:1;cursor:default}.missing-list{padding-top:12px;margin:12px 0 0;border-top:1px solid #e9eff5;color:var(--muted);font-size:.85rem;line-height:1.5}.empty{border:1px dashed #c7d6e5;border-radius:9px;padding:18px;text-align:center;color:var(--muted);font-size:.9rem}.footer{padding:15px 4px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}.status-line{margin:0;line-height:1.5}.status-line.error{color:var(--red)}.status-line.ok{color:var(--green)}
+dialog{width:min(780px,calc(100% - 24px));max-height:90vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 20px 90px #102a4e44}dialog::backdrop{background:#132b4370}.dialog-head{position:sticky;top:0;background:white;z-index:1;padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}.dialog-head h2{font-size:1.2rem;margin:0}.dialog-body{padding:18px 22px;display:grid;gap:15px}.dialog-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:13px 22px;background:white;border-top:1px solid var(--line);position:sticky;bottom:0}.field{display:grid;gap:7px}.field label{font-weight:700;font-size:.94rem}.field input,.field textarea,.field select{width:100%}.field textarea{resize:vertical;min-height:132px;line-height:1.55}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{border:1px solid #d8e5f2;background:#f2f7fd;border-radius:10px;padding:12px 14px;font-size:.9rem;line-height:1.65}.notice code{overflow-wrap:anywhere;word-break:break-all;color:#234f84}.checkrow{display:flex;align-items:center;gap:9px;font-weight:600}.checkrow input{width:18px;height:18px;min-height:0;accent-color:var(--blue)}.detail-grid{display:grid;grid-template-columns:130px 1fr;gap:10px;line-height:1.5;overflow-wrap:anywhere}.detail-grid dt{font-weight:700;color:var(--muted)}.detail-grid dd{margin:0}.error-msg{color:#a52e35;font-size:.88rem;min-height:1.2em}.toast{position:fixed;bottom:20px;right:20px;background:#183955;color:white;padding:13px 17px;border-radius:10px;box-shadow:0 8px 30px #172f4f33;z-index:10;max-width:calc(100% - 40px)}[hidden]{display:none!important}
+@media(max-width:900px){.header-inner,main{padding-left:15px;padding-right:15px}.header-inner{align-items:flex-start}.brand h1{font-size:1.35rem}.brandmark{padding:9px}.metric{padding:13px}.metric strong{font-size:1.75rem}.class-card{padding:14px}.seat-grid{grid-template-columns:repeat(auto-fill,minmax(61px,1fr))}}
+@media(max-width:650px){.header-inner{flex-wrap:wrap}.header-tools{justify-content:flex-start}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.source{padding:14px}.field-row{grid-template-columns:1fr}.favorite{width:100%}.seat-grid{grid-template-columns:repeat(auto-fill,minmax(55px,1fr))}.class-counts{font-size:.85rem}.board-toolbar{align-items:flex-start}}
+@media print{.header-tools,.source,.board-toolbar,.footer,dialog{display:none!important}main{padding:10px}.class-card{break-inside:avoid}.panel{box-shadow:none}.header{color:#111;background:white}.school{color:#555}.seat{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="header"><div class="header-inner">
+  <div class="brand"><div class="brandmark" aria-hidden="true">▤</div><div><div class="school">南興國小 · 電腦教室</div><h1>作業繳交監控站</h1></div></div>
+  <div class="header-tools"><span id="connectionBadge" class="pill">尚未選取資料夾</span><button id="settingsBtn" type="button">⚙ 班級／作業設定</button><button id="fullBtn" type="button">⛶ 全螢幕</button><button id="helpBtn" type="button">使用說明</button></div>
+</div></header>
+<main>
+<section class="panel source" aria-label="收件資料夾">
+  <div class="source-head"><div><h2 id="assignmentTitle">目前作業：本次作業</h2><div class="caption" id="sourceInfo">請選取老師有權存取的收件資料夾。</div></div><div class="controls"><button id="browseBtn" class="primary">📂 瀏覽資料夾</button><button id="scanBtn" disabled>↻ 立即掃描</button><button id="pauseBtn" disabled>暫停自動更新</button></div></div>
+  <div class="source-path"><span aria-hidden="true">📁</span><div><strong id="folderName">尚未連線</strong><div id="pathNote" class="caption"></div></div></div>
+  <div class="controls"><label for="favoriteSelect" style="font-weight:700;font-size:.9rem">常用收件資料夾</label><select id="favoriteSelect" class="favorite" aria-label="常用收件資料夾"><option value="">選擇已儲存的資料夾</option></select><button id="useFavorite" disabled>切換／重新授權</button><button id="addFavorite" disabled>＋ 加入常用</button><button id="removeFavorite" class="danger" disabled>移除</button><button class="small" id="snapshotBtn" title="不支援自動掃描時，手動選擇資料夾建立快照">相容模式</button><input type="file" id="snapshotInput" multiple webkitdirectory hidden></div>
+  <div class="caption status-line" id="statusLine" role="status" aria-live="polite">瀏覽器須經您授權，才能讀取指定資料夾。</div>
+</section>
+<section class="metrics" aria-label="繳交統計">
+  <div class="panel metric"><div class="label">應繳人數</div><strong id="total">0</strong></div>
+  <div class="panel metric done"><div class="label">已繳交</div><strong id="completed">—</strong></div>
+  <div class="panel metric missing"><div class="label">未繳交</div><strong id="missing">—</strong></div>
+  <div class="panel metric rate"><div class="label">繳交率</div><strong id="rate">—</strong><div class="progress" aria-label="繳交率"><span id="progressFill"></span></div></div>
+</section>
+<div class="board-toolbar">
+  <div class="filter"><label for="classFilter">班級</label><select id="classFilter"><option value="">全部班級</option></select><label for="statusFilter">狀態</label><select id="statusFilter"><option value="all">全部</option><option value="done">已繳交</option><option value="missing">未繳交</option></select></div>
+  <div class="controls"><div class="legend"><span><i class="dot green"></i>已繳</span><span><i class="dot red"></i>未繳</span><span><i class="dot gray"></i>待掃描</span></div><button id="copyBtn" disabled>複製未繳名單</button><button id="exportBtn" disabled>匯出 CSV</button></div>
+</div>
+<section id="board" class="board" aria-label="各班座號繳交情形"></section>
+<div class="footer"><span>僅讀取檔名、大小及修改時間，不修改或上傳作業。</span><span>SMB 作業繳交監控站 · HTML 版 2.0</span></div>
+</main>
+
+<dialog id="settingsDialog"><form id="settingsForm">
+<div class="dialog-head"><h2>班級與作業設定</h2><button type="button" data-close="settingsDialog" aria-label="關閉">✕</button></div>
+<div class="dialog-body">
+  <div class="field"><label for="assignmentInput">作業名稱</label><input id="assignmentInput" required maxlength="100"></div>
+  <div class="field"><label for="pathInput">路徑提示（選填，僅供辨識）</label><input id="pathInput" placeholder="例如 \\192.168.2.200\D\王曉雯\作業硬碟"><div class="caption">瀏覽器不會提供完整 Windows 路徑；此欄只是您的備註。實際位置請用「瀏覽資料夾」選取。</div></div>
+  <div class="field-row"><div class="field"><label for="extInput">允許的副檔名</label><input id="extInput" placeholder="sb3, png, docx"><div class="caption">留空表示不限格式。</div></div><div class="field"><label for="intervalInput">自動掃描間隔（秒）</label><input id="intervalInput" type="number" min="3" max="120" step="1" required></div></div>
+  <label class="checkrow"><input id="recursiveInput" type="checkbox"> 同時掃描下層子資料夾</label>
+  <div class="field"><label for="classInput">班級清單（一列一班）</label><textarea id="classInput" required spellcheck="false"></textarea><div class="caption">格式：班級代碼｜班級名稱｜座號。例如 501|五年一班|1-28；非連號可填 1-12,14,16-29。</div></div>
+  <div class="notice">檔名規則：前三碼班級＋後兩碼座號。例如 <strong>50101.sb3</strong> 是 501 班 01 號，<strong>50215.png</strong> 是 502 班 15 號。同座號重繳仍只計一人，0 位元組空檔案不計。</div>
+  <div id="settingsError" class="error-msg" role="alert"></div>
+</div>
+<div class="dialog-footer"><button type="button" data-close="settingsDialog">取消</button><button type="submit" class="primary">儲存並重新掃描</button></div>
+</form></dialog>
+
+<dialog id="favoriteDialog"><form id="favoriteForm">
+<div class="dialog-head"><h2>加入常用收件資料夾</h2><button type="button" data-close="favoriteDialog" aria-label="關閉">✕</button></div>
+<div class="dialog-body"><div class="field"><label for="favoriteName">捷徑名稱</label><input id="favoriteName" required maxlength="80" placeholder="例如：五年級 Scratch"></div><div class="field"><label for="favoritePath">路徑提示（選填）</label><input id="favoritePath"></div><div class="notice">將儲存資料夾授權捷徑、作業名稱、副檔名及遞迴掃描設定。下次使用可能需要重新授權。</div><div class="error-msg" id="favoriteError" role="alert"></div></div>
+<div class="dialog-footer"><button type="button" data-close="favoriteDialog">取消</button><button type="submit" class="primary">儲存捷徑</button></div>
+</form></dialog>
+
+<dialog id="detailsDialog"><div class="dialog-head"><h2 id="detailTitle">座號繳交明細</h2><button type="button" data-close="detailsDialog" aria-label="關閉">✕</button></div><div class="dialog-body"><dl id="detailGrid" class="detail-grid"></dl><div id="detailFiles"></div></div><div class="dialog-footer"><button data-close="detailsDialog">關閉</button></div></dialog>
+
+<dialog id="helpDialog"><div class="dialog-head"><h2>開始使用</h2><button type="button" data-close="helpDialog" aria-label="關閉">✕</button></div>
+<div class="dialog-body"><div class="notice">請先確認 Windows 檔案總管能存取學校的共享資料夾：<br><code>\\192.168.2.200\D\王曉雯\作業硬碟</code></div>
+<ol style="margin:0;padding-left:24px;line-height:1.85"><li>將 HTML 下載到教師電腦，以最新版 Chrome 或 Edge 開啟。</li><li>點「瀏覽資料夾」，在 Windows 選擇視窗中選取本次作業的收件位置（也可在選擇器網址列貼上已知的共享路徑），並允許讀取。</li><li>在「班級／作業設定」輸入實際班級、座號與副檔名。</li><li>點「加入常用」保存捷徑；切換課程時選取捷徑並按「切換／重新授權」。</li></ol>
+<div class="notice">瀏覽器不能直接開啟文字欄位中的 UNC 路徑；請使用選擇器。如果校內政策或瀏覽器不支援自動資料夾授權，可在允許的情況下使用「相容模式」手動重新選取資料夾，僅取得當下快照，不會自動更新。若網路或權限遭拒，請向學校管理員確認正常存取方式。</div>
+<p class="caption" style="margin:0">設定與常用捷徑皆保存在目前瀏覽器中。不同瀏覽器、瀏覽資料清除、檔案位置變更或權限到期，可能需要重新設定／選取。此網頁不需雲端服務，不會傳輸學生檔案。</p></div>
+<div class="dialog-footer"><button data-close="helpDialog">關閉</button></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const DEFAULT={assignment:'本次作業',pathNote:'',extensions:'',recursive:false,interval:5,classes:[{code:'501',name:'501 班',seats:'1-30'}],lastFavorite:''};
+const DEFAULT_SMB='\\\\192.168.2.200\\D\\王曉雯\\作業硬碟';
+const STORAGE='nanxing-smb-monitor-v2';
+let cfg=loadConfig();
+const state={handle:null,mode:'none',folder:'',generation:0,job:null,records:[],hasResult:false,valid:false,paused:false,lastScan:null,next:0,favorites:[],storageOk:true,db:null,selectedFavorite:'',snapshotFiles:[],connection:'waiting',pickerOpen:false};
+let toastTimer;
+function loadConfig(){try{const old=JSON.parse(localStorage.getItem(STORAGE)||'null');return old&&Array.isArray(old.classes)?{...DEFAULT,...old}:structuredClone(DEFAULT)}catch{return structuredClone(DEFAULT)}}
+function saveConfig(){try{localStorage.setItem(STORAGE,JSON.stringify(cfg));return true}catch{notify('目前瀏覽器無法永久保存設定，本次使用仍有效。');return false}}
+function notify(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
+function setStatus(text,type='waiting'){state.connection=type;$('statusLine').textContent=text;$('statusLine').className='caption status-line '+type;$('connectionBadge').className='pill '+type;$('connectionBadge').textContent=type==='ok'?'掃描正常':type==='error'?'需要確認連線':type==='busy'?'正在掃描':state.mode==='snapshot'?'相容模式':state.handle?'已選取資料夾':'尚未選取資料夾';}
+function fmtDate(ts){return ts?new Date(ts).toLocaleString('zh-TW',{hour12:false}):'—'}
+function fmtTime(ts){return ts?new Date(ts).toLocaleTimeString('zh-TW',{hour12:false}):'—'}
+function parseSeats(spec){
+ const out=new Set();
+ for(const p of String(spec).trim().split(/[,，、;；\s]+/).filter(Boolean)){
+  const range=p.match(/^(\d{1,2})-(\d{1,2})$/);if(range){const a=+range[1],b=+range[2];if(a<1||b>99||a>b)throw Error('座號範圍錯誤：'+p);for(let i=a;i<=b;i++)out.add(i);}
+  else if(/^\d{1,2}$/.test(p)&&+p>=1&&+p<=99)out.add(+p);else throw Error('座號格式錯誤：'+p);
+ }
+ if(!out.size)throw Error('請至少設定一個座號。');return [...out].sort((a,b)=>a-b);
+}
+function parseClasses(raw){
+ const classes=[],seen=new Set();
+ for(const line of raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
+  const parts=line.replaceAll('｜','|').split('|').map(x=>x.trim());if(parts.length!==3)throw Error('班級格式錯誤：'+line);
+  const [code,name,seats]=parts;if(!/^\d{3}$/.test(code))throw Error('班級代碼必須為三碼：'+code);if(seen.has(code))throw Error('班級代碼重複：'+code);
+  parseSeats(seats);seen.add(code);classes.push({code,name:name||code+' 班',seats});
+ }
+ if(!classes.length)throw Error('請至少設定一個班級。');return classes;
+}
+function classList(){return cfg.classes.map(c=>({...c,numbers:parseSeats(c.seats)}))}
+function extensions(){return new Set(String(cfg.extensions).split(/[,，、;；\s]+/).map(x=>x.trim().replace(/^\./,'').toLowerCase()).filter(Boolean))}
+function fileCode(name,exts){const dot=name.lastIndexOf('.'),stem=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot+1).toLowerCase():'';const m=stem.match(/^([0-9]{5})(?![0-9])/);return m&&(!exts.size||exts.has(ext))?m[1]:null}
+function selectedClasses(){const filter=$('classFilter').value;return classList().filter(c=>!filter||c.code===filter)}
+function rowsForClasses(classes){const lookup=new Map();for(const f of state.records){if(!lookup.has(f.code))lookup.set(f.code,[]);lookup.get(f.code).push(f)}return classes.map(c=>({ ...c, rows:c.numbers.map(seat=>{const id=c.code+String(seat).padStart(2,'0');const files=(lookup.get(id)||[]).sort((a,b)=>b.modified-a.modified);return{code:c.code,className:c.name,seat,id,files,submitted:files.length>0}}) }))}
+function node(tag,classes,text){const n=document.createElement(tag);if(classes)n.className=classes;if(text!==undefined)n.textContent=text;return n}
+function updateClassFilter(){const old=$('classFilter').value;$('classFilter').replaceChildren(new Option('全部班級',''));for(const c of classList())$('classFilter').add(new Option(c.code+'｜'+c.name,c.code));if([...$('classFilter').options].some(o=>o.value===old))$('classFilter').value=old}
+function updateSource(){
+ $('assignmentTitle').textContent='目前作業：'+cfg.assignment+(state.hasResult&&!state.valid?'（上次結果）':'');
+ $('folderName').textContent=state.folder||(state.handle?state.handle.name:'尚未連線');
+ $('pathNote').textContent=cfg.pathNote?'路徑提示：'+cfg.pathNote:state.mode==='none'?'預設建議位置：'+DEFAULT_SMB:'瀏覽器已取得選取的位置；完整 Windows 路徑不會由網頁取得。';
+ $('sourceInfo').textContent=state.mode==='snapshot'?'相容模式：手動選取的資料夾快照，無法即時自動更新。':(state.handle?(state.paused?'自動更新已暫停':'每 '+cfg.interval+' 秒自動更新'):'請選取老師有權存取的收件資料夾。')+'　｜　格式：'+(cfg.extensions||'全部')+'　｜　'+(cfg.recursive?'含子資料夾':'僅本層');
+ $('scanBtn').disabled=!state.handle||!!state.job;
+ $('pauseBtn').disabled=!state.handle;
+ $('pauseBtn').textContent=state.paused?'恢復自動更新':'暫停自動更新';
+ $('addFavorite').disabled=!state.handle;
+ $('copyBtn').disabled=!state.valid;
+ $('exportBtn').disabled=!state.valid;
+ const exists=!!$('favoriteSelect').value;
+ $('useFavorite').disabled=!exists;$('removeFavorite').disabled=!exists;
+}
+function render(){
+ const groups=rowsForClasses(selectedClasses());const rows=groups.flatMap(c=>c.rows),done=rows.filter(r=>r.submitted).length;
+ $('total').textContent=rows.length;$('completed').textContent=state.hasResult?done:'—';$('missing').textContent=state.hasResult?rows.length-done:'—';$('rate').textContent=state.hasResult&&rows.length?Math.round(done/rows.length*100)+'%':'—';
+ $('progressFill').style.width=state.hasResult&&rows.length?done/rows.length*100+'%':'0%';const board=$('board');board.replaceChildren();
+ const filter=$('statusFilter').value;
+ for(const c of groups){
+  const completed=c.rows.filter(r=>r.submitted).length,card=node('article','panel class-card'),head=node('div','class-title'),title=node('h3','',c.name+'　'+c.code);
+  head.append(title);
+  const counts=node('div','class-counts');
+  if(state.hasResult){counts.append(node('span','green-text','已繳 '+completed+'/'+c.rows.length),node('span','red-text','未繳 '+(c.rows.length-completed)))}else counts.append(node('span','caption','待取得有效掃描'));
+  head.append(counts);card.append(head);const grid=node('div','seat-grid');
+  const visible=c.rows.filter(r=>!state.hasResult||filter==='all'||(filter==='done'?r.submitted:!r.submitted));
+  for(const r of visible){const kind=!state.hasResult?'wait':r.submitted?'done':'missing',b=node('button','seat '+kind);b.type='button';b.disabled=!state.hasResult;b.dataset.id=r.id;b.append(node('strong','',String(r.seat).padStart(2,'0')),node('small','',kind==='wait'?'待掃描':kind==='done'?'已繳'+(r.files.length>1?' ×'+r.files.length:''):'未繳'));b.title=r.files.length?r.files[0].name:'學生代碼 '+r.id;b.addEventListener('click',()=>showDetails(r));grid.append(b)}
+  if(!visible.length)card.append(node('div','empty','沒有符合此篩選條件的座號。'));else card.append(grid);
+  if(state.hasResult){const missing=c.rows.filter(r=>!r.submitted).map(r=>String(r.seat).padStart(2,'0'));card.append(node('div','missing-list',missing.length?'未繳交座號：'+missing.join('、'):'全班皆已繳交'))}
+  board.append(card);
+ }
+ updateSource();
+}
+function showDetails(r){$('detailTitle').textContent=r.className+'｜'+String(r.seat).padStart(2,'0')+' 號';const dl=$('detailGrid');dl.replaceChildren();
+ const fields=[['學生代碼',r.id],['繳交狀態',r.submitted?'已繳交':'未繳交'],['符合檔案數',r.files.length],['最近修改時間',r.files.length?fmtDate(r.files[0].modified):'—'],['掃描時間',fmtDate(state.lastScan)]];
+ for(const [k,v] of fields)dl.append(node('dt','',k),node('dd','',String(v)));
+ const list=$('detailFiles');list.replaceChildren();if(r.files.length){list.append(node('strong','','符合檔案（最新在前）'));const ul=node('ul','');for(const f of r.files){const li=node('li','',f.relative+' ｜ '+fmtDate(f.modified));li.style.overflowWrap='anywhere';ul.append(li)}list.append(ul)}
+ $('detailsDialog').showModal();
+}
+function resetForSource(handle,folder,mode='live'){
+ state.generation++;state.job=null;state.handle=handle;state.mode=mode;state.folder=folder;state.records=[];state.hasResult=false;state.valid=false;state.lastScan=null;state.next=0;state.paused=false;state.snapshotFiles=[];if(mode==='live')setStatus('已選取資料夾，準備掃描。','waiting');render();
+}
+async function walk(dir,relative,recursive,allowed,target,gen){
+ for await(const [name,entry] of dir.entries()){
+  if(gen!==state.generation)return;
+  if(entry.kind==='directory'){if(recursive)await walk(entry,relative+'/'+name,recursive,allowed,target,gen);continue}
+  const code=fileCode(name,allowed);if(!code)continue;
+  try{const file=await entry.getFile();if(file.size>0)target.push({code,name,relative:(relative?relative+'/':'')+name,modified:file.lastModified,size:file.size})}
+  catch(e){if(e.name!=='NotFoundError')throw e}
+ }
+}
+async function scan(){
+ if(!state.handle||state.job)return;
+ const gen=state.generation,job={gen};state.job=job;const handle=state.handle,allowed=extensions(),recursive=cfg.recursive;setStatus('正在掃描收件資料夾…','busy');updateSource();
+ try{
+  if(handle.queryPermission&&await handle.queryPermission({mode:'read'})!=='granted')throw Error('資料夾讀取授權已到期。請切換常用捷徑或再次瀏覽資料夾。');
+  const files=[];await walk(handle,'',recursive,allowed,files,gen);
+  if(gen!==state.generation)return;
+  state.records=files;state.hasResult=true;state.valid=true;state.lastScan=Date.now();
+  setStatus('最後更新 '+fmtTime(state.lastScan)+'　｜　辨識到 '+files.length+' 個符合的檔案'+(state.paused?'　｜　已暫停自動更新':''),'ok');
+ }catch(e){if(gen!==state.generation)return;state.valid=false;setStatus('掃描失敗：'+(e.message||e.name)+(state.hasResult?'（保留上次成功結果）':'（尚未取得有效資料）'),'error')}
+ finally{if(state.job===job){state.job=null;state.next=Date.now()+cfg.interval*1000;render()}}
+}
+function scanSnapshot(){
+ const allowed=extensions(),records=[];
+ for(const file of state.snapshotFiles){
+  const relative=file.webkitRelativePath||file.name,parts=relative.split('/');
+  if(!cfg.recursive&&parts.length>2)continue;
+  const code=fileCode(file.name,allowed);if(code&&file.size>0)records.push({code,name:file.name,relative:parts.length>1?parts.slice(1).join('/'):relative,modified:file.lastModified,size:file.size});
+ }
+ state.records=records;state.hasResult=true;state.valid=true;state.lastScan=Date.now();
+ setStatus('手動快照 '+fmtTime(state.lastScan)+'　｜　辨識到 '+records.length+' 個檔案（重新選取可更新）','ok');render();
+}
+async function chooseFolder(){
+ if(state.pickerOpen)return;
+ if(!window.showDirectoryPicker){notify('此瀏覽器無法即時授權，請使用相容模式，或改用 Chrome／Edge。');return}
+ state.pickerOpen=true;
+ try{
+  // Read-only. No attempt to access a path without explicit user selection.
+  const handle=await window.showDirectoryPicker({id:'nanxing-homework',mode:'read'});
+  if(!handle)return;
+  cfg.assignment=handle.name;cfg.pathNote='';cfg.lastFavorite='';saveConfig();$('favoriteSelect').value='';
+  resetForSource(handle,handle.name);await scan();
+ }catch(e){if(e.name!=='AbortError'){notify('無法開啟資料夾：'+(e.message||e.name)+'。請確認瀏覽器及學校存取權限。')}}
+ finally{state.pickerOpen=false}
+}
+function openDB(){return new Promise((resolve,reject)=>{try{const req=indexedDB.open('nanxing-smb-favorites-v2',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('favorites'))db.createObjectStore('favorites',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('資料庫被其他頁面鎖定'));}catch(e){reject(e)}})}
+function dbAction(type,op){return new Promise((resolve,reject)=>{if(!state.db){reject(Error('本機儲存不可用'));return}try{const tx=state.db.transaction('favorites',type),store=tx.objectStore('favorites');const req=op(store);tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error||req.error);tx.onabort=()=>reject(tx.error||Error('本機儲存失敗'));}catch(e){reject(e)}})}
+function refreshFavorites(selected=''){
+ const s=$('favoriteSelect');s.replaceChildren(new Option('選擇已儲存的資料夾',''));
+ for(const f of state.favorites){s.add(new Option(f.name+'｜'+f.folder,f.id))}
+ if(state.favorites.some(f=>f.id===selected))s.value=selected;updateSource();
+}
+async function initFavorites(){
+ try{state.db=await openDB();state.favorites=await dbAction('readonly',s=>s.getAll());refreshFavorites(cfg.lastFavorite);
+  const f=state.favorites.find(x=>x.id===cfg.lastFavorite);
+  if(f&&f.handle&&state.mode==='none'&&!state.pickerOpen){
+   try{if(await f.handle.queryPermission({mode:'read'})==='granted'){resetForSource(f.handle,f.folder||f.handle.name);await scan()}else{setStatus('已載入常用捷徑，請按「切換／重新授權」以恢復監控。','waiting')}}catch{setStatus('常用捷徑需要重新授權，或重新瀏覽資料夾。','waiting')}
+  }
+ }catch{state.storageOk=false;notify('目前瀏覽器無法永久保存資料夾捷徑，可在本次開啟期間使用。')}
+}
+function applyFavoriteState(f){cfg.assignment=f.assignment||f.name;cfg.pathNote=f.pathNote||'';cfg.extensions=f.extensions||'';cfg.recursive=!!f.recursive;cfg.lastFavorite=f.id;saveConfig();resetForSource(f.handle,f.folder||f.handle.name);}
+async function useFavorite(){
+ const f=state.favorites.find(x=>x.id===$('favoriteSelect').value);if(!f||!f.handle)return;
+ try{let permission=await f.handle.queryPermission({mode:'read'});if(permission!=='granted')permission=await f.handle.requestPermission({mode:'read'});if(permission!=='granted'){notify('尚未取得該資料夾讀取授權，原收件位置不變。');return}applyFavoriteState(f);await scan()}
+ catch(e){notify('無法使用這個捷徑，請重新瀏覽資料夾：'+(e.message||e.name))}
+}
+function openFavoriteDialog(){if(!state.handle)return;$('favoriteName').value=cfg.assignment||state.folder;$('favoritePath').value=cfg.pathNote||'';$('favoriteError').textContent='';$('favoriteDialog').showModal()}
+async function saveFavorite(e){e.preventDefault();if(!state.handle)return;const name=$('favoriteName').value.trim();if(!name){$('favoriteError').textContent='請輸入名稱。';return}
+ const existing=state.favorites.find(x=>x.name===name);if(existing&&!confirm('同名捷徑已存在，是否更新？'))return;
+ const id=existing?existing.id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+ const f={id,name,folder:state.folder,handle:state.handle,assignment:cfg.assignment,pathNote:$('favoritePath').value.trim(),extensions:cfg.extensions,recursive:cfg.recursive};
+ let persisted=true;
+ try{if(state.db)await dbAction('readwrite',s=>s.put(f));else persisted=false}catch{persisted=false}
+ // Keep a session shortcut if a browser blocks persistent handles; never promise it will survive reload.
+ state.favorites=state.favorites.filter(x=>x.id!==id).concat(f);cfg.lastFavorite=id;cfg.pathNote=f.pathNote;saveConfig();refreshFavorites(id);$('favoriteDialog').close();
+ notify(persisted?'常用資料夾已儲存。':'已加入本次使用的常用捷徑；瀏覽器未永久保存資料夾授權。');
+}
+async function removeFavorite(){const f=state.favorites.find(x=>x.id===$('favoriteSelect').value);if(!f||!confirm('移除「'+f.name+'」捷徑？不會刪除資料夾或作業。'))return;
+ try{if(state.db)await dbAction('readwrite',s=>s.delete(f.id))}catch{notify('無法從瀏覽器儲存移除捷徑，請重試。');return}
+ state.favorites=state.favorites.filter(x=>x.id!==f.id);if(cfg.lastFavorite===f.id){cfg.lastFavorite='';saveConfig()}refreshFavorites();notify('已移除捷徑；實際資料夾未變更。');
+}
+function openSettings(){$('assignmentInput').value=cfg.assignment;$('pathInput').value=cfg.pathNote;$('extInput').value=cfg.extensions;$('intervalInput').value=cfg.interval;$('recursiveInput').checked=cfg.recursive;$('classInput').value=cfg.classes.map(c=>c.code+'|'+c.name+'|'+c.seats).join('\n');$('settingsError').textContent='';$('settingsDialog').showModal()}
+function saveSettings(e){e.preventDefault();try{
+ const classes=parseClasses($('classInput').value);const assignment=$('assignmentInput').value.trim(),interval=Number($('intervalInput').value);
+ if(!assignment)throw Error('請輸入作業名稱。');if(!Number.isInteger(interval)||interval<3||interval>120)throw Error('掃描間隔須為 3 至 120 秒。');
+ cfg={...cfg,assignment,pathNote:$('pathInput').value.trim(),extensions:$('extInput').value.trim(),interval,recursive:$('recursiveInput').checked,classes};saveConfig();$('settingsDialog').close();updateClassFilter();
+ if(state.handle){const h=state.handle,folder=state.folder,paused=state.paused;resetForSource(h,folder);state.paused=paused;void scan()}
+ else if(state.mode==='snapshot'){scanSnapshot()}else render();notify('班級與作業設定已儲存。');
+ }catch(err){$('settingsError').textContent=err.message}}
+function csvField(value){let s=String(value??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+function exportCsv(){if(!state.valid)return;const headers=['作業','班級','班名','座號','學生代碼','繳交狀態','檔案數','最新檔名','最後修改時間','掃描時間'];
+ const rows=rowsForClasses(selectedClasses()).flatMap(c=>c.rows).map(r=>[cfg.assignment,r.code,r.className,String(r.seat).padStart(2,'0'),r.id,r.submitted?'已繳交':'未繳交',r.files.length,r.files[0]?.name||'',r.files.length?fmtDate(r.files[0].modified):'',fmtDate(state.lastScan)]);
+ const csv='\uFEFF'+[headers,...rows].map(row=>row.map(csvField).join(',')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=url;a.download='繳交紀錄_'+cfg.assignment.replace(/[\\/:*?"<>|]/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('CSV 繳交紀錄已匯出。')}
+async function copyMissing(){if(!state.valid)return;const text=rowsForClasses(selectedClasses()).map(c=>c.name+'：'+(c.rows.filter(r=>!r.submitted).map(r=>String(r.seat).padStart(2,'0')).join('、')||'全班完成')).join('\n');try{await navigator.clipboard.writeText(text);notify('未繳交名單已複製。')}catch{const t=node('textarea');t.value=text;document.body.append(t);t.select();const copied=document.execCommand('copy');t.remove();if(copied)notify('未繳交名單已複製。');else notify('瀏覽器拒絕剪貼簿權限，請使用 CSV 匯出。')}}
+$('browseBtn').addEventListener('click',chooseFolder);
+$('scanBtn').addEventListener('click',scan);
+$('pauseBtn').addEventListener('click',()=>{state.paused=!state.paused;if(!state.paused){state.next=0;void scan()}else if(state.hasResult){setStatus('已暫停自動更新，最後掃描 '+fmtTime(state.lastScan),state.valid?'ok':'error')}updateSource()});
+$('favoriteSelect').addEventListener('change',updateSource);
+$('useFavorite').addEventListener('click',useFavorite);
+$('addFavorite').addEventListener('click',openFavoriteDialog);
+$('removeFavorite').addEventListener('click',removeFavorite);
+$('favoriteForm').addEventListener('submit',saveFavorite);
+$('settingsBtn').addEventListener('click',openSettings);
+$('settingsForm').addEventListener('submit',saveSettings);
+$('helpBtn').addEventListener('click',()=>$('helpDialog').showModal());
+$('classFilter').addEventListener('change',render);$('statusFilter').addEventListener('change',render);
+$('exportBtn').addEventListener('click',exportCsv);$('copyBtn').addEventListener('click',copyMissing);
+$('snapshotBtn').addEventListener('click',()=>{$('snapshotInput').value='';$('snapshotInput').click()});
+$('snapshotInput').addEventListener('change',()=>{const files=[...$('snapshotInput').files];if(!files.length){notify('沒有取得可列舉的檔案，原收件位置不變。');return}const name=(files[0].webkitRelativePath||'手動快照').split('/')[0];cfg.assignment=name;cfg.pathNote='';cfg.lastFavorite='';saveConfig();$('favoriteSelect').value='';resetForSource(null,name,'snapshot');state.snapshotFiles=files;scanSnapshot()});
+$('fullBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('瀏覽器未允許全螢幕。')}});
+document.addEventListener('fullscreenchange',()=>$('fullBtn').textContent=document.fullscreenElement?'⛶ 離開全螢幕':'⛶ 全螢幕');
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!state.paused&&state.handle&&!state.job&&Date.now()>=state.next)void scan()});
+setInterval(()=>{if(state.handle&&!state.paused&&!state.job&&Date.now()>=state.next)void scan()},500);
+try{classList()}catch{cfg=structuredClone(DEFAULT)}
+updateClassFilter();render();if(!window.showDirectoryPicker)setStatus('此環境不支援即時資料夾選取；可使用相容模式取得手動快照。','error');void initFavorites();
+</script>
+</body>
+</html>
